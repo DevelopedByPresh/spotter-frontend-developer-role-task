@@ -1,0 +1,124 @@
+.container {
+  max-width: 1300px;   
+  margin: 0 auto;      
+  padding: 0 24px;      
+  min-height: 100vh;  
+
+
+}
+
+
+
+.content {
+  max-width: 1000px;   
+  margin: 0 auto;      
+  padding: 0 5px;      
+  min-height: 100vh;  
+
+
+}
+
+
+
+
+.flights{
+    color: rgb(35, 35, 35);
+    font-size: 3rem;
+    font-weight: 300;
+    text-align: center;
+
+}
+
+
+
+
+.map-section{
+  margin-top:50px;
+}
+
+
+
+.item {
+  border: 0.1px solid rgb(218, 216, 216);
+  width: 100px;
+  white-space: nowrap;
+  flex-direction: row;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 35px;
+  cursor: pointer;
+  border-radius: 30px;
+  gap: 5px;
+}
+
+
+
+.actives {
+  background-color: #cfe3ff;
+}
+
+
+
+
+
+
+.item:hover>h4 {
+  color: #4285F4;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/* media querie */
+
+@media (max-width: 768px) {
+  .content {
+  max-width: 1300px;
+  }
+
+  .container{
+    max-width: 1400px;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

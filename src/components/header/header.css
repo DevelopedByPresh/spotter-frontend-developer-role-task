@@ -1,0 +1,313 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Helvetica Neue', sans-serif;
+}
+
+body {
+  background: #f5f5f5;
+}
+
+
+.app {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top:0;
+  z-index:999
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  padding: 0.4rem 1rem;
+  background-color: white;
+  border-bottom: 1px solid #ddd;
+  justify-content: space-between;
+
+
+}
+
+.brand {
+  font-weight: bold;
+  font-size: 1.2rem;
+  color: black;
+}
+
+
+
+.hamburger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background-color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 30px;
+  justify-content: center;
+  align-items: center;
+}
+
+.bar {
+  width: 20px;
+  height: 2px;
+  background-color: black;
+  transition: all 0.3s ease;
+
+}
+
+
+.hamburger:hover {
+  background-color: rgb(230, 225, 225);
+  transition: 0.2s ease-in-out;
+
+}
+
+.header-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* gap: 2px; */
+}
+
+.nav-bar-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+
+
+.option-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px
+}
+
+.active {
+  background-color: #cfe3ff;
+}
+
+.title-active {
+  color: #4285F4;
+}
+
+
+.option-vacation {
+  border: 0.1px solid rgb(218, 216, 216);
+  width: 140px;
+  white-space: nowrap;
+  flex-direction: row;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 35px;
+  cursor: pointer;
+  border-radius: 30px;
+  gap: 5px;
+}
+
+
+
+.option {
+  border: 0.1px solid rgb(218, 216, 216);
+  width: 100px;
+  white-space: nowrap;
+  flex-direction: row;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 35px;
+  cursor: pointer;
+  border-radius: 30px;
+  gap: 5px;
+}
+
+.option:hover {
+  background-color: #f5f9ff;
+
+
+}
+
+
+.option-vacation:hover {
+  background-color: #f5f9ff;
+
+
+}
+
+.option-vacation:hover>h3 {
+  color: #4285F4;
+}
+
+.option:hover>h3 {
+  color: #4285F4;
+}
+
+h3 {
+  font-size: 0.7rem;
+  color: black;
+}
+
+
+
+.logo {
+  font-weight: bold;
+  font-size: 1rem;
+  color: white;
+}
+
+.sidebar {
+  position: fixed;
+  top: 63px;
+  left: -250px;
+  height: 100vh;
+  width: 230px;
+  background-color: white;
+  box-shadow: 1px 0 5px rgba(94, 94, 94, 0.1);
+  padding-top: 5px;
+  transition: left 0.3s ease-in-out;
+  z-index:1000;
+}
+
+.sidebar.open {
+  left: 0;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+
+}
+
+.sidebar-active {
+  background-color: #d0e0f9;
+  border-radius: 0px 30px 30px 0px;
+
+}
+
+.sidebar li {
+  padding: 12px 20px;
+  /* justify-content: center; */
+  gap: 20px;
+  align-items: center;
+  cursor: pointer;
+  color: #202124;
+  font-size: 14px;
+  flex-direction: row;
+  display: flex;
+  /* border-bottom: 1px solid #eee; */
+  transition: background 0.2s;
+  font-weight: 400;
+  border-radius: 0px 30px 30px 0px;
+}
+
+.icon-title {
+  font-weight: 300;
+}
+
+.sidebar li:hover {
+  background-color: #e7e6e6;
+  border-radius: 30px;
+  border-radius: 0px 30px 30px 0px;
+}
+
+.main-content {
+  padding: 2rem;
+  margin-top: 30px;
+}
+
+
+
+
+.dropdown-container {
+  position: relative;
+  display: inline-block;
+  right: 30px;
+}
+
+
+.dropdown-menu {
+  position: absolute;
+  top: 35px;
+  right: 50px;
+  background-color: white;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  min-width: 200px;
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+}
+
+
+.option-container{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.option-container:hover{
+
+   background-color: #dddddd;
+}
+
+
+.dropdown-menu h5 {
+  display: block;
+  padding: 14px 15px;
+  color: black;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  justify-content: center;
+
+
+}
+
+.dropdown-menu .appearance {
+  display: block;
+  padding: 14px 15px;
+  color: gray;
+  align-items: center;
+  text-align: center;
+  font-size: 12px;
+
+}
+
+
+
+.appearance:hover {
+  background-color: white;
+}
+
+.dropdown-menu h5:hover {
+  background-color: #dddddd;
+}
+
+
+
+
+
+/* media queries */
+
+
+
+@media (max-width: 768px) {
+  .option-box {
+    display: none;
+  }
+
+  .app{
+ 
+  position: sticky;
+  top:5px;
+  z-index:999
+  }
+}
