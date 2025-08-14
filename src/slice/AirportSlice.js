@@ -3,6 +3,7 @@ import axios from 'axios'
 
 
 
+
 const baseUrl = 'https://sky-scrapper.p.rapidapi.com/api/v1/flights/getNearByAirports'
 
 
@@ -16,20 +17,20 @@ const initialState = {
 }
 
 
-export const GetNearbyAirports = createAsyncThunk('getNearbyAirports', async () => {
+export const GetNearbyAirports = createAsyncThunk('getNearbyAirports', async (params, thunkAPI) => {
 
     const { data } = await axios({
         method: 'get',
         url: `${baseUrl}`,
-        params: {
-            lat: '19.242218017578125',
-            lng: '72.85846156046128',
-            locale: 'en-US'
-        },
+        params,
         headers: {
+            'x-rapidapi-key': process.env.REACT_APP_API_KEY,
             'x-rapidapi-host': 'sky-scrapper.p.rapidapi.com'
+            
         }
     })
+
+    console.log(data)
 
     return data
 })

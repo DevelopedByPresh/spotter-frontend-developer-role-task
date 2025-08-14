@@ -1,5 +1,4 @@
-import React, { useState } from 'react'
-// import DatePicker from 'react-datepicker';
+import React, { useState, useEffect } from 'react'
 
 import "./main.css"
 import backgroundImage from "../../images/bg.png"
@@ -11,32 +10,38 @@ import {
   FormControl,
   Select,
   MenuItem,
-  InputLabel,
   TextField,
   IconButton,
   Button,
 } from '@mui/material';
 
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
-import PersonIcon from '@mui/icons-material/Person';
-import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
-import FlightLandIcon from '@mui/icons-material/FlightLand';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import SearchIcon from '@mui/icons-material/Search';
 import TripOriginIcon from '@mui/icons-material/TripOrigin';
 import RoomIcon from '@mui/icons-material/Room';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import TimelineIcon from '@mui/icons-material/Timeline';
 
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
+import NotificationAddIcon from '@mui/icons-material/NotificationAdd';
 
 
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import L from "leaflet";
+
 
 import { LocalizationProvider, DatePicker } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import Modal from '@mui/material/Modal';
+
+
+import { GetNearbyAirports } from '../../slice/AirportSlice'
+import { useSelector, useDispatch } from 'react-redux';
+import insight from "../../images/insight3.png"
+import book from "../../images/book.png"
+import price from "../../images/prices.png"
 
 
 
@@ -44,6 +49,8 @@ import Modal from '@mui/material/Modal';
 
 
 const Main = () => {
+
+  const dispatch = useDispatch()
 
 
   const [tripType, setTripType] = useState('Round trip');
@@ -57,10 +64,52 @@ const Main = () => {
   const handleClose = () => setOpen(false);
 
 
-
+  const [location, setLocation] = useState(null);
+  const [error, setError] = useState(null);
   const tripTypes = ['Round trip', 'One way', 'Multi-city'];
   const passengerOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9];
   const classes = ['Economy', 'Premium economy', 'Business', 'First'];
+  const [option, setOption] = useState('insight')
+
+
+
+
+
+
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      console.log('Geolocation is not supported by your browser.');
+      alert('Geolocation is not supported by your browser.');
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+      },
+      (err) => {
+        setError(err.message);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 5000,
+        maximumAge: 0,
+      }
+    );
+  }, []);
+
+
+
+
+  // useEffect(() => {
+  //   if (location) {
+  //     dispatch(GetNearbyAirports({ lat: location?.latitude, lng: location?.longitude, locale: 'en-US' }))
+
+  //   }
+  // }, [location])
 
 
 
@@ -94,7 +143,7 @@ const Main = () => {
   return (
     <div className="container">
       <div className="content">
-        <img src={backgroundImage} style={{ maxWidth: '100%', height: '80%' }} alt='image' />
+        <img src={backgroundImage} style={{ maxWidth: '100%', height: '80%' }} alt='google' />
 
         <h1 className='flights'>Flights</h1>
 
@@ -400,7 +449,7 @@ const Main = () => {
 
           <div style={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: '10px' }}>
 
-            <h2 style={{ fontSize: '18px', fontWeight: 500 }}>Find cheap flights from {from} to anywhere</h2>
+            <h2 style={{ fontSize: '18px', fontWeight: 500 }}>Find cheap flights from nearby cities to anywhere</h2>
 
             <InfoOutlineIcon style={{ fontSize: '15px', cursor: 'pointer' }} onClick={handleOpen} />
 
@@ -423,36 +472,177 @@ const Main = () => {
 
 
 
-          <MapContainer center={[51.505, -0.09]} zoom={13} style={{ height: "200px", width: "100%", marginTop: '30px' }}>
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            <Marker position={[51.505, -0.09]}>
-              <Popup>A pretty CSS3 popup.<br />Easily customizable.</Popup>
-            </Marker>
+          <div className="map-wrapper">
+            <div className="map-overlay" />
+            <button className="overlay-button" >
+              Explore Destinations
+            </button>
 
+            <MapContainer
+              center={[51.505, -0.09]}
+              zoom={13}
+              scrollWheelZoom={true}
+              className="map-container"
+            >
+              <TileLayer
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              />
+            </MapContainer>
 
-          </MapContainer>
-
-
-
-
-
-          <div className='item'>
-            <h4 style={{ fontWeight: 300, fontSize: '13px' }}>Ibadan</h4>
           </div>
-
-
-          <div className='item'>
-            <h4 style={{ fontWeight: 300, fontSize: '13px' }}>Ibadan</h4>
-          </div>
-
 
 
         </div>
 
         {/* map section end */}
+
+        {/* Useful tools start */}
+
+
+
+        <div style={{ marginTop: '40px' }}>
+
+          <h2 style={{ fontSize: '18px', fontWeight: 500 }}>Useful tools to help you find the best flight deals</h2>
+
+          <div className='card-container'>
+
+
+            <div style={{ marginTop: '10px' }}>
+
+
+              <div className="info-box" onClick={() => setOption('insight')}>
+                <div className="icon">
+                  <CalendarMonthIcon style={{ color: "#1a73e8", fontSize: '30px' }} />
+                </div>
+                <div className="content1">
+                  <strong>Find the cheapest days to fly</strong>
+                  <p>The Date grid and Price graph make it easy to find the best flight deals</p>
+                </div>
+              </div>
+
+
+
+              <div className="info-box1" onClick={() => setOption('book')}>
+                <div className="icon">
+                  <TimelineIcon style={{ color: "#1a73e8", fontSize: '30px' }} />
+                </div>
+                <div className="content1">
+                  <strong>Know when to book with price insights</strong>
+                  <p>Price history and trend data show you the best time to book your airline ticket to get the cheapest price for your flight</p>
+                </div>
+              </div>
+
+
+
+
+              <div className="info-box1" onClick={() => setOption('prices')}>
+                <div className="icon">
+                  <NotificationAddIcon style={{ color: "#1a73e8", fontSize: '30px' }} />
+                </div>
+                <div className="content1">
+                  <strong>Track flight prices for a trip</strong>
+                  <p>Not ready to book yet? Observe price changes for a route or flight and get notified when prices drop.</p>
+                </div>
+              </div>
+
+            </div>
+
+
+
+
+
+            {option === 'insight' &&
+              <div className='insight'>
+
+                <strong style={{ fontSize: '16px', fontWeight: 400 }}>Insightful tools help you choose your trip dates</strong>
+                <p style={{ maxWidth: '500px', marginTop: '10px', fontWeight: 200, fontSize: '11px' }}>If your travel plans are flexible, use the form above to start searching for a specific trip. Then, play around with the <strong style={{ fontWeight: 900 }}> Date grid</strong> and <strong style={{ fontWeight: 900 }}>Price graph</strong>  options on the Search page to find the cheapest days to fly and book your tickets.</p>
+
+
+                <div className='image-container' >
+
+                  <img src={insight} alt='insight' />
+
+
+                </div>
+
+              </div>}
+
+
+
+
+
+
+
+            {option === 'book' &&
+              <div className='insight'>
+
+                <strong style={{ fontSize: '16px', fontWeight: 400 }}>Get smart insights about flight prices</strong>
+                <p style={{ maxWidth: '500px', marginTop: '10px', fontWeight: 200, fontSize: '11px' }}>Real-time insights can tell you if a ticket price is lower or higher than usual, and if the fare you’re seeing is a good price. So, you don’t have to worry about paying too much for a flight or missing out on the cheapest time to book. On some routes, you might also see historical data that helps you better understand how flight prices vary over time.</p>
+
+
+                <div className='image-container' >
+
+                  <img src={book} alt='book' />
+
+
+                </div>
+
+              </div>}
+
+
+
+
+
+
+            {option === 'prices' &&
+              <div className='insight'>
+
+                <strong style={{ fontSize: '16px', fontWeight: 400 }}>Monitor flight prices and make sure you never miss a price change</strong>
+                <p style={{ maxWidth: '500px', marginTop: '10px', fontWeight: 200, fontSize: '11px' }}>Effortlessly track prices for specific travel dates or for any dates, if your plans are flexible, to uncover the best deals. You can easily set up tracking for multiple routes while searching for flights and opt-in to receive email updates when the price changes. Once that's done, you can come back to your <a href="" style={{ textDecoration: 'none', color: '#4285F4' }}>Tracked Flights page</a>  to monitor prices whenever you like, or relax knowing you’ll never miss a flight deal.</p>
+
+
+                <div className='image-container' >
+
+                  <img src={price} alt='price' />
+
+
+                </div>
+
+              </div>}
+
+
+
+          </div>
+
+        </div>
+
+        {/* Useful tools end */}
+
+
+
+
+
+
+
+
+
+        <div className='item'>
+          <h4 style={{ fontWeight: 300, fontSize: '13px' }}>Ibadan</h4>
+        </div>
+
+
+        <div className='item'>
+          <h4 style={{ fontWeight: 300, fontSize: '13px' }}>Ibadan</h4>
+        </div>
+
+        <div className='item'>
+          <h4 style={{ fontWeight: 300, fontSize: '13px' }}>Ibadan</h4>
+        </div>
+
+
+
+
 
 
 
