@@ -1,6 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 
-import AirportSlice from './slice/AirportSlice';
+import HotelSlice from './slice/HotelSlice';
 
 
 
@@ -9,7 +9,7 @@ import AirportSlice from './slice/AirportSlice';
 const store = configureStore({
     reducer:{
       
-        airport:AirportSlice,
+        hotel:HotelSlice,
      
     }
 })

@@ -4,7 +4,7 @@ import axios from 'axios'
 
 
 
-const baseUrl = 'https://sky-scrapper.p.rapidapi.com/api/v1/flights/getNearByAirports'
+const baseUrl = 'https://sky-scrapper.p.rapidapi.com/api/v1/hotels/nearbyMap'
 
 
 const initialState = {
@@ -17,7 +17,7 @@ const initialState = {
 }
 
 
-export const GetNearbyAirports = createAsyncThunk('getNearbyAirports', async (params, thunkAPI) => {
+export const GetNearbyHotels = createAsyncThunk('getNearbyAirports', async (params, thunkAPI) => {
 
     const { data } = await axios({
         method: 'get',
@@ -26,13 +26,12 @@ export const GetNearbyAirports = createAsyncThunk('getNearbyAirports', async (pa
         headers: {
             'x-rapidapi-key': process.env.REACT_APP_API_KEY,
             'x-rapidapi-host': 'sky-scrapper.p.rapidapi.com'
-            
+
         }
     })
 
-    console.log(data)
 
-    return data
+    return data?.data?.poiInfo
 })
 
 
@@ -53,8 +52,8 @@ export const GetNearbyAirports = createAsyncThunk('getNearbyAirports', async (pa
 
 
 
-const AirportSlice = createSlice({
-    name: 'update-profile',
+const HotelSlice = createSlice({
+    name: 'getNearbyAirports',
     initialState,
 
     reducers: {
@@ -69,21 +68,21 @@ const AirportSlice = createSlice({
     },
 
 
-    extraReducers:(builders)=>{
-        builders.addCase(GetNearbyAirports.pending, (state, action)=>{
+    extraReducers: (builders) => {
+        builders.addCase(GetNearbyHotels.pending, (state, action) => {
             state.loading = true;
         })
 
-        builders.addCase(GetNearbyAirports.fulfilled, (state, action)=>{
+        builders.addCase(GetNearbyHotels.fulfilled, (state, action) => {
             state.loading = false;
             state.data = action.payload
 
         })
 
 
-        builders.addCase(GetNearbyAirports.rejected, (state,action)=>{
+        builders.addCase(GetNearbyHotels.rejected, (state, action) => {
             state.loading = false
-         
+
 
 
 
@@ -106,9 +105,9 @@ const AirportSlice = createSlice({
 
 
 
-export default AirportSlice.reducer
+export default HotelSlice.reducer
 
-export const { ClearError, ClearMessage } = AirportSlice.actions
+export const { ClearError, ClearMessage } = HotelSlice.actions
 
 
 

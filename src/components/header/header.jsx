@@ -3,7 +3,7 @@ import Sidebar from './sideBar';
 import Navbar from './navBar';
 import './header.css';
 
-function Header() {
+function Header({theme, setTheme}) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const toggleSidebar = () => {
@@ -12,7 +12,7 @@ function Header() {
 
   return (
     <div className="app">
-      <Navbar toggleSidebar={toggleSidebar} />
+      <Navbar toggleSidebar={toggleSidebar} theme={theme} setTheme={setTheme} />
       <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar} />
     </div>
   );

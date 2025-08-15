@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
+import Footer from '../footer';
 
 import "./main.css"
 import backgroundImage from "../../images/bg.png"
@@ -13,6 +14,7 @@ import {
   TextField,
   IconButton,
   Button,
+  Grid,
 } from '@mui/material';
 
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
@@ -23,12 +25,16 @@ import RoomIcon from '@mui/icons-material/Room';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import TimelineIcon from '@mui/icons-material/Timeline';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import WestIcon from '@mui/icons-material/West';
+import ExpandCircleDownIcon from '@mui/icons-material/ExpandCircleDown';
+import ArrowCircleUpIcon from '@mui/icons-material/ArrowCircleUp';
 
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
 import NotificationAddIcon from '@mui/icons-material/NotificationAdd';
 
 
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer,  } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
 
@@ -37,11 +43,12 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import Modal from '@mui/material/Modal';
 
 
-import { GetNearbyAirports } from '../../slice/AirportSlice'
+import { GetNearbyHotels } from '../../slice/HotelSlice'
 import { useSelector, useDispatch } from 'react-redux';
 import insight from "../../images/insight3.png"
 import book from "../../images/book.png"
 import price from "../../images/prices.png"
+import Skeleton from '@mui/material/Skeleton';
 
 
 
@@ -51,6 +58,12 @@ import price from "../../images/prices.png"
 const Main = () => {
 
   const dispatch = useDispatch()
+  const carouselRef = useRef(null);
+
+//  const loading = useSelector((state)=>state.hotel.loading)
+  const data = useSelector((state)=>state.hotel.data)
+
+
 
 
   const [tripType, setTripType] = useState('Round trip');
@@ -65,11 +78,25 @@ const Main = () => {
 
 
   const [location, setLocation] = useState(null);
-  const [error, setError] = useState(null);
   const tripTypes = ['Round trip', 'One way', 'Multi-city'];
   const passengerOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9];
   const classes = ['Economy', 'Premium economy', 'Business', 'First'];
   const [option, setOption] = useState('insight')
+
+  const [openIndexes, setOpenIndexes] = useState([]);
+
+  const toggleFAQ = (index) => {
+    setOpenIndexes((prev) =>
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
+    );
+  };
+
+
+  const alternativeImage = 'https://media.istockphoto.com/id/2180341019/photo/smart-city-digital-transformation-development-concept.webp?a=1&b=1&s=612x612&w=0&k=20&c=R2kt3KFaxwN_g5mARDUDNZd-RgXytdDVK1FU2GIjIsM='
+
+
+  
+
 
 
 
@@ -91,7 +118,7 @@ const Main = () => {
         });
       },
       (err) => {
-        setError(err.message);
+      console.log(err)
       },
       {
         enableHighAccuracy: true,
@@ -102,14 +129,75 @@ const Main = () => {
   }, []);
 
 
+ 
 
 
-  // useEffect(() => {
-  //   if (location) {
-  //     dispatch(GetNearbyAirports({ lat: location?.latitude, lng: location?.longitude, locale: 'en-US' }))
 
-  //   }
-  // }, [location])
+
+  useEffect(() => {
+ 
+      dispatch(GetNearbyHotels({
+        cityId: '27537542', latitude:'40.758144',
+        countryCode: 'US', currency: 'USD', longitude: '-73.975359', market: 'en-US',
+      }))
+  }, [])
+
+
+  const faqData = [
+    {
+      question: 'How can I find last-minute flight deals?',
+      answer: `Finding last-minute flights is easy on Google Flights.
+Select your departure and destination cities in the form on the top of the page, and use the calendar to pick travel dates and find the cheapest flights available.
+You can even check for flights departing today.
+To find the cheapest tickets, it’s usually best to book at least a few weeks in advance for domestic flights and a few months in advance for cheap international flights.`,
+    },
+    {
+      question: 'How can I find cheap flights for a weekend getaway?',
+      answer: `It’s easy to use Google Flights to find deals on weekend getaways or even weeklong trips.
+      Just enter your departure and destination cities near the top of the page. Then, open the date selector 
+      and choose a trip length to see how the round-trip ticket prices changes on different days. Adjust the trip type to
+       see one-way tickets. The cheapest available flights are highlighted and easy to spot. Once you settle on dates, select Search to 
+       see flight options and book the deal.You can also turn on price tracking to get alerts if the price changes for a route or flight.`,
+    },
+    {
+      question: 'How can I find flight deals if my travel plans are flexible?',
+      answer: `It’s easy to search for flights, even if your plans are up in the air.
+     1. Tap Explore near the top of the page
+     2. Then, tap the calendar icon
+    3. Toggle to Flexible dates and a select a time frame or trip length
+    4. Tap done
+    Trip options will appear on the map, with the cheapest available flights highlighted and easy to spot. Tap the destination to see available flight options you can select and book.
+    Price insights and other useful tools can help you find more options that work for your schedule and budget.`,
+    },
+    {
+      question: 'How can I find cheap flights to anywhere?',
+      answer: `You can find cheap flight deals to anywhere in the world on Google Flights. Just enter your departure city, choose Anywhere as the destination, and select Explore.
+       You can pick specific dates or leave departure and return dates blank if your plans are flexible. You will see the cheapest airline tickets to popular destinations.
+        You can filter the results to see only nonstop flights or flights under a certain price to more easily plan your perfect budget trip.
+     If you already have a destination in mind, you can turn on price tracking to get alerts if the fare changes for a route or flight.`,
+    },
+    {
+      question: 'How can I get flight alerts for my trip?',
+      answer: `You can track flight prices for specific dates or, if your plans are flexible, any dates. 
+      To get flight alerts for a specific round trip, choose your dates and flights and select Search. 
+      Then, you can turn on price tracking.`,
+    },
+  ];
+
+
+
+ 
+
+
+  const scroll = (direction) => {
+    const scrollAmount = 200;
+    if (carouselRef.current) {
+      carouselRef.current.scrollBy({
+        left: direction === 'right' ? scrollAmount : -scrollAmount,
+        behavior: 'smooth',
+      });
+    }
+  };
 
 
 
@@ -516,7 +604,7 @@ const Main = () => {
                   <CalendarMonthIcon style={{ color: "#1a73e8", fontSize: '30px' }} />
                 </div>
                 <div className="content1">
-                  <strong>Find the cheapest days to fly</strong>
+                  <strong >Find the cheapest days to fly</strong>
                   <p>The Date grid and Price graph make it easy to find the best flight deals</p>
                 </div>
               </div>
@@ -555,8 +643,8 @@ const Main = () => {
             {option === 'insight' &&
               <div className='insight'>
 
-                <strong style={{ fontSize: '16px', fontWeight: 400 }}>Insightful tools help you choose your trip dates</strong>
-                <p style={{ maxWidth: '500px', marginTop: '10px', fontWeight: 200, fontSize: '11px' }}>If your travel plans are flexible, use the form above to start searching for a specific trip. Then, play around with the <strong style={{ fontWeight: 900 }}> Date grid</strong> and <strong style={{ fontWeight: 900 }}>Price graph</strong>  options on the Search page to find the cheapest days to fly and book your tickets.</p>
+                <strong style={{ display: 'block', fontWeight: 350, fontSize: '18px', color: '#383636ff', marginBottom: '4px' }} >Insightful tools help you choose your trip dates</strong>
+                <p style={{ maxWidth: '500px', marginTop: '10px', color: '#4c4d4eff', fontWeight: 100, fontSize: '11px' }}>If your travel plans are flexible, use the form above to start searching for a specific trip. Then, play around with the <strong style={{ fontWeight: 900 }}> Date grid</strong> and <strong style={{ fontWeight: 900 }}>Price graph</strong>  options on the Search page to find the cheapest days to fly and book your tickets.</p>
 
 
                 <div className='image-container' >
@@ -577,8 +665,8 @@ const Main = () => {
             {option === 'book' &&
               <div className='insight'>
 
-                <strong style={{ fontSize: '16px', fontWeight: 400 }}>Get smart insights about flight prices</strong>
-                <p style={{ maxWidth: '500px', marginTop: '10px', fontWeight: 200, fontSize: '11px' }}>Real-time insights can tell you if a ticket price is lower or higher than usual, and if the fare you’re seeing is a good price. So, you don’t have to worry about paying too much for a flight or missing out on the cheapest time to book. On some routes, you might also see historical data that helps you better understand how flight prices vary over time.</p>
+                <strong style={{ display: 'block', fontWeight: 350, fontSize: '18px', color: '#383636ff', marginBottom: '4px' }}>Get smart insights about flight prices</strong>
+                <p style={{ maxWidth: '500px', marginTop: '10px', color: '#4c4d4eff', fontWeight: 100, fontSize: '11px' }}>Real-time insights can tell you if a ticket price is lower or higher than usual, and if the fare you’re seeing is a good price. So, you don’t have to worry about paying too much for a flight or missing out on the cheapest time to book. On some routes, you might also see historical data that helps you better understand how flight prices vary over time.</p>
 
 
                 <div className='image-container' >
@@ -598,8 +686,8 @@ const Main = () => {
             {option === 'prices' &&
               <div className='insight'>
 
-                <strong style={{ fontSize: '16px', fontWeight: 400 }}>Monitor flight prices and make sure you never miss a price change</strong>
-                <p style={{ maxWidth: '500px', marginTop: '10px', fontWeight: 200, fontSize: '11px' }}>Effortlessly track prices for specific travel dates or for any dates, if your plans are flexible, to uncover the best deals. You can easily set up tracking for multiple routes while searching for flights and opt-in to receive email updates when the price changes. Once that's done, you can come back to your <a href="" style={{ textDecoration: 'none', color: '#4285F4' }}>Tracked Flights page</a>  to monitor prices whenever you like, or relax knowing you’ll never miss a flight deal.</p>
+                <strong style={{ display: 'block', fontWeight: 350, fontSize: '18px', color: '#383636ff', marginBottom: '4px' }}>Monitor flight prices and make sure you never miss a price change</strong>
+                <p style={{ maxWidth: '500px', marginTop: '10px', color: '#4c4d4eff', fontWeight: 100, fontSize: '11px' }}>Effortlessly track prices for specific travel dates or for any dates, if your plans are flexible, to uncover the best deals. You can easily set up tracking for multiple routes while searching for flights and opt-in to receive email updates when the price changes. Once that's done, you can come back to your <a href="/" style={{ textDecoration: 'none', color: '#4285F4' }}>Tracked Flights page</a>  to monitor prices whenever you like, or relax knowing you’ll never miss a flight deal.</p>
 
 
                 <div className='image-container' >
@@ -624,21 +712,118 @@ const Main = () => {
 
 
 
+        {/* Popular Start */}
+
+
+        <div style={{ marginTop: '30px' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 500 }}>Popular flight destinations from Lagos</h2>
+
+  
+
+  {data?.length === 0 ? 
+
+  <Grid container wrap="nowrap" sx={{display:'flex', marginTop:'20px', gap:'10px'}}>
+      
+            <Skeleton variant="rectangular" width={210} height={118} style={{borderRadius:'20px', cursor:'pointer'}} />
+            <Skeleton variant="rectangular" width={210} height={118} style={{borderRadius:'20px', cursor:'pointer'}}  />
+            <Skeleton variant="rectangular" width={210} height={118} style={{borderRadius:'20px', cursor:'pointer'}}  />
+            <Skeleton variant="rectangular" width={210} height={118} style={{borderRadius:'20px', cursor:'pointer'}} />
+            <Skeleton variant="rectangular" width={210} height={118} style={{borderRadius:'20px', cursor:'pointer'}}  />
+    </Grid>:
 
 
 
-        <div className='item'>
-          <h4 style={{ fontWeight: 300, fontSize: '13px' }}>Ibadan</h4>
+
+
+          <div className="carousel-wrapper">
+            <button className="scroll-button left" onClick={() => scroll('left')}>
+              <WestIcon style={{ marginTop: '5px' }} />
+            </button>
+            <div className="carousel-container" ref={carouselRef}>
+              <div className="carousel">
+                {data &&data?.map((city, index) => (
+                  <div className="city-card" key={index}>
+                    <img src={city?.imageUrls ? city.imageUrls[0] : alternativeImage} alt={city?.poiName} />
+                    <div className="city-name">{city?.poiName}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+
+            <button className="scroll-button right" onClick={() => scroll('right')}>
+              <ArrowForwardIcon style={{ marginTop: '5px' }} />
+            </button>
+          </div>}
+
+
+
+
+
+
         </div>
 
 
-        <div className='item'>
-          <h4 style={{ fontWeight: 300, fontSize: '13px' }}>Ibadan</h4>
+        {/* Popular stop */}
+
+
+
+        {/* FAQ start */}
+
+
+
+
+        <div className="faq-container">
+          <h2 style={{ fontSize: '18px', fontWeight: 500 }}>Frequently asked questions</h2>
+          <div className="faq-list">
+            {faqData.map((faq, index) => {
+              const isOpen = openIndexes.includes(index);
+              return (
+                <div className="faq-item" key={index}>
+                  <div className="faq-question" onClick={() => toggleFAQ(index)}>
+                    <span style={{ fontWeight: 500, fontSize: '13px' }}>{faq.question}</span>
+                    <span className='arrow' >
+                      {isOpen ?
+                        <ArrowCircleUpIcon /> : <ExpandCircleDownIcon />}
+                    </span>
+                  </div>
+                  {isOpen && (
+                    <div className="faq-answer">
+                      {faq.answer.split('\n').map((line, i) => (
+                        <p key={i} >{line}</p>
+                      ))}
+                    </div>
+                  )}
+                  <hr />
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        <div className='item'>
-          <h4 style={{ fontWeight: 300, fontSize: '13px' }}>Ibadan</h4>
-        </div>
+
+
+
+
+
+
+        {/* FAQ end */}
+
+
+
+
+        {/* footer */}
+
+        <Footer />
+
+
+
+
+
+
+
+
+
 
 
 

@@ -1,3 +1,6 @@
+import React, { useEffect, useState } from 'react'
+
+
 import './App.css';
 
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
@@ -9,21 +12,37 @@ import Header from "./components/header/header"
 import Main from './components/main/main';
 
 
+
+
 function App() {
+
+  const [theme, setTheme] = useState('light');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+
+
+
+
+
+
   return (
     <Provider store={store}>
-    <div >
-      <Router>
-         <Header/>
 
+      <Router>
+        <Header theme={theme} setTheme={setTheme} />
         <Routes>
-          <Route path='/' element={<Main/>}/>
+          <Route path='/' element={<Main />} />
         </Routes>
 
+
+
       </Router>
-  
-    </div>
-        </Provider>
+
+
+    </Provider>
   );
 }
 

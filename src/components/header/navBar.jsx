@@ -13,35 +13,41 @@ import './header.css';
 
 
 
-const Navbar = ({ toggleSidebar }) => {
+const Navbar = ({ toggleSidebar, theme, setTheme }) => {
 
 
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
   const [selected, setSelected] = useState(3)
-    const toggleDropdown = () => setIsOpen(prev => !prev);
+  const toggleDropdown = () => setIsOpen(prev => !prev);
 
 
   const options = [
 
     {
-      id:1,
-      title:'Use Device Default '
+      id: 1,
+      title: 'Use Device Default ',
+      mode: 'default'
     },
-      {
-      id:2,
-      title:'Dark Theme '
+    {
+      id: 2,
+      title: 'Dark Theme ',
+      mode: 'dark'
     },
-      {
-      id:3,
-      title:'Light Theme '
+    {
+      id: 3,
+      title: 'Light Theme ',
+      mode: 'light'
     }
 
   ]
 
-  const SelectMode = (id)=>{
-    setSelected(id)
+  const SelectMode = (item) => {
+    setSelected(item.id)
+    setTheme(item.mode)
+
+
 
   }
 
@@ -81,7 +87,7 @@ const Navbar = ({ toggleSidebar }) => {
 
           </button>
 
-          <img src={Logo} style={{ width: '70px', height: '50px', objectFit: 'contain', cursor: 'pointer' }}  alt='logo'/>
+          <img src={Logo} style={{ width: '70px', height: '50px', objectFit: 'contain', cursor: 'pointer' }} alt='logo' />
 
 
         </div>
@@ -143,17 +149,17 @@ const Navbar = ({ toggleSidebar }) => {
           <div className="dropdown-menu">
             <h1 className='appearance'>Appearance</h1>
             <hr />
-           
-            {options.map((item)=>(
-              <div className='option-container' onClick={()=>SelectMode(item.id)} key={item.id}>
-                 {selected === item.id ?
-                <CheckIcon style={{fontSize:'18px'}}/> : ''}
 
-               <h5 key={item.id}>{item.title}</h5>
-            </div>
+            {options.map((item) => (
+              <div className='option-container' onClick={() => SelectMode(item)} key={item.id}>
+                {selected === item.id ?
+                  <CheckIcon style={{ fontSize: '18px' }} /> : ''}
+
+                <h5 key={item.id}>{item.title}</h5>
+              </div>
 
             ))}
-          
+
           </div>
         )}
       </div>
